@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبر مستواك في الرياضيات | أ. كمال يوسف</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(150deg, #07071a 0%, #120d2e 40%, #0a0f25 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            padding: 12px;
+        }
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: rgba(255,255,255,0.025);
+            backdrop-filter: blur(18px);
+            border-radius: 28px;
+            padding: 28px 22px;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.7);
+            border: 1px solid rgba(255,255,255,0.07);
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+        .header { text-align: center; margin-bottom: 18px; }
+        .header h1 {
+            font-size: 1.7em;
+            background: linear-gradient(90deg, #00d2ff, #3a7bd5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .header .sub { font-size: 0.8em; color: #999; margin-top: 5px; }
+        .screen { display: none; flex-direction: column; flex: 1; }
+        .screen.active { display: flex; }
+        .btn {
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+            color: #fff; border: none; padding: 15px 26px; border-radius: 50px;
+            font-size: 1.05em; font-weight: bold; cursor: pointer; transition: all 0.3s;
+            text-align: center; margin: 8px 0; width: 100%;
+        }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,210,255,0.35); }
+        .btn.secondary { background: transparent; border: 2px solid #00d2ff; }
+        .btn.telegram {
+            background: linear-gradient(135deg, #0088cc, #00a8ff);
+            font-size: 1.15em; padding: 17px; animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0,168,255,0.4); }
+            50% { box-shadow: 0 0 0 15px rgba(0,168,255,0); }
+        }
+        .question-box {
+            background: rgba(0,0,0,0.4); border-radius: 18px; padding: 20px;
+            margin: 12px 0; text-align: center; font-size: 1.3em; line-height: 2.2;
+        }
+        .q-num { font-size: 0.75em; color: #00d2ff; margin-bottom: 8px; }
+        .q-lesson { font-size: 0.7em; color: #888; margin-bottom: 4px; }
+        sup { font-size: 0.7em; vertical-align: super; margin-right: 1px; }
+        .fraction {
+            display: inline-flex; flex-direction: column; align-items: center;
+            vertical-align: middle; margin: 0 4px; font-size: 0.9em;
+        }
+        .fraction .num { border-bottom: 2px solid #fff; padding: 0 4px 2px 4px; }
+        .fraction .den { padding: 2px 4px 0 4px; }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+        .opt-btn {
+            background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.12);
+            color: #fff; padding: 15px; border-radius: 14px; font-size: 1em;
+            cursor: pointer; transition: all 0.25s; text-align: center; line-height: 2;
+        }
+        .opt-btn:hover { background: rgba(0,210,255,0.12); border-color: #00d2ff; }
+        .opt-btn.selected { background: rgba(0,210,255,0.22); border-color: #00d2ff; }
+        .progress-bar { height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; margin: 10px 0; overflow: hidden; }
+        .progress-bar .fill { height: 100%; background: linear-gradient(90deg, #00d2ff, #3a7bd5); border-radius: 3px; transition: width 0.3s; }
+        .result-box { text-align: center; padding: 22px; background: rgba(0,0,0,0.35); border-radius: 22px; margin: 12px 0; }
+        .result-box .score { font-size: 3.8em; font-weight: bold; line-height: 1; }
+        .result-box .score .total { font-size: 0.35em; color: #aaa; }
+        .result-box .level { font-size: 1.3em; margin: 12px 0; font-weight: bold; }
+        .result-box .advice { font-size: 0.9em; color: #ccc; line-height: 1.8; }
+        .emoji-big { font-size: 3.5em; margin: 8px 0; }
+        .highlight { color: #00d2ff; font-weight: bold; }
+        .lesson-result {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 14px; margin: 5px 0; background: rgba(255,255,255,0.04);
+            border-radius: 10px; font-size: 0.85em;
+        }
+        .lesson-result .name { flex: 2; text-align: right; }
+        .lesson-result .bar-container { flex: 3; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; margin: 0 10px; overflow: hidden; }
+        .lesson-result .bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s; }
+        .bar-green { background: #38ef7d; } .bar-yellow { background: #ffd200; }
+        .bar-orange { background: #f7971e; } .bar-red { background: #f45c43; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.7em; font-weight: bold; }
+        .badge-green { background: rgba(56,239,125,0.2); color: #38ef7d; }
+        .badge-yellow { background: rgba(255,210,0,0.2); color: #ffd200; }
+        .badge-red { background: rgba(244,92,67,0.2); color: #f45c43; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <div class="header"><h1>📊 اختبر مستواك في الرياضيات</h1><div class="sub">لطلاب التوجيهي الأدبي | إعداد أ. كمال يوسف</div></div>
+        <div style="text-align:center;margin:18px 0;color:#ccc;line-height:2;">
+            <p>⚡ ١٢ سؤالاً سريعاً</p><p>⏱️ ٥-٧ دقائق فقط</p><p>📋 نتيجتك فوراً مع تشخيص مبدئي</p>
+        </div>
+        <div style="text-align:center;color:#ffd200;padding:12px;font-style:italic;background:rgba(255,210,0,0.06);border-radius:12px;">"اعرف أين تقف الآن، لتعرف كيف تصل إلى القمة"</div>
+        <button class="btn" onclick="startQuickTest()">🚀 ابدأ الاختبار السريع</button>
+    </div>
+    <div id="quick-test-screen" class="screen">
+        <div class="progress-bar"><div class="fill" id="quick-prog" style="width:0%;"></div></div>
+        <div style="font-size:0.8em;color:#aaa;text-align:center;" id="quick-counter"></div>
+        <div class="question-box"><div class="q-lesson" id="quick-lesson"></div><div class="q-num" id="quick-qnum"></div><div id="quick-qtext"></div></div>
+        <div id="quick-opts" class="options-grid"></div>
+        <button class="btn" id="quick-next" style="display:none;" onclick="quickNext()">➡ السؤال التالي</button>
+    </div>
+    <div id="quick-result-screen" class="screen">
+        <div class="header"><h1>📋 نتيجتك - الاختبار السريع</h1></div>
+        <div class="result-box"><div class="emoji-big" id="qr-emoji"></div><div class="score"><span id="qr-score"></span><span class="total">/١٢</span></div><div class="level" id="qr-level"></div><div class="advice" id="qr-advice"></div></div>
+        <button class="btn telegram" onclick="goToTelegram()">📲 انضم لمجموعة إلعب وتعلم على تلجرام</button>
+        <button class="btn" onclick="startDetailedTest()" style="background:linear-gradient(135deg,#f7971e,#ff6a00);">🔬 احصل على تشخيص دقيق (٢٥ سؤالاً)</button>
+        <button class="btn secondary" onclick="retakeQuick()">🔄 أعد الاختبار السريع</button>
+    </div>
+    <div id="detailed-test-screen" class="screen">
+        <div class="progress-bar"><div class="fill" id="det-prog" style="width:0%;"></div></div>
+        <div style="font-size:0.8em;color:#aaa;text-align:center;" id="det-counter"></div>
+        <div class="question-box"><div class="q-lesson" id="det-lesson"></div><div class="q-num" id="det-qnum"></div><div id="det-qtext"></div></div>
+        <div id="det-opts" class="options-grid"></div>
+        <button class="btn" id="det-next" style="display:none;" onclick="detNext()">➡ السؤال التالي</button>
+    </div>
+    <div id="detailed-result-screen" class="screen">
+        <div class="header"><h1>📊 تقريرك التشخيصي المفصل</h1></div>
+        <div class="result-box" style="padding:15px;"><div class="emoji-big" id="dr-emoji"></div><div class="score"><span id="dr-score"></span><span class="total">/٢٥</span></div><div class="level" id="dr-level"></div></div>
+        <div style="margin:8px 0;font-weight:bold;font-size:0.9em;">📋 حالتك في كل درس:</div>
+        <div id="dr-breakdown"></div>
+        <div class="advice" id="dr-advice" style="text-align:center;margin:10px 0;color:#ccc;line-height:1.8;"></div>
+        <button class="btn telegram" onclick="goToTelegram()">📲 انضم لمجموعة إلعب وتعلم على تلجرام</button>
+        <button class="btn secondary" onclick="retakeDetailed()">🔄 أعد الاختبار التشخيصي</button>
+        <button class="btn secondary" onclick="showStart()">🏠 العودة للبداية</button>
+    </div>
+</div>
+<script>
+function toArabicNum(n){const a=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];return String(n).split('').map(d=>a[parseInt(d)]).join('');}
+function frac(num,den){return `<span class="fraction"><span class="num">${num}</span><span class="den">${den}</span></span>`;}
+
+// جميع الأسس تستخدم <sup> مع الأرقام العربية حصراً
+const quickQuestions=[
+    {q:`ناتج (+٧) + (-٤) =`,opts:["٣","-٣","١١","-١١"],ans:0,lesson:"العمليات الحسابية والإشارات"},
+    {q:`ناتج (-٦) × (-٢) =`,opts:["-١٢","٨","١٢","-٨"],ans:2,lesson:"العمليات الحسابية والإشارات"},
+    {q:`ناتج (-١٢) ÷ (+٣) =`,opts:["٤","-٤","٩","-٩"],ans:1,lesson:"العمليات الحسابية والإشارات"},
+    {q:`ناتج (-٥)<sup>٢</sup> =`,opts:["-٢٥","١٠","٢٥","-١٠"],ans:2,lesson:"القوى والجذور"},
+    {q:`هل يمكن إيجاد جذر تربيعي للعدد (-٩) في الأعداد الحقيقية؟`,opts:["نعم، ٣","نعم، -٣","لا يمكن","نعم، ٩"],ans:2,lesson:"الجذور"},
+    {q:`لجمع الكسرين ${frac('١','٣')} + ${frac('١','٤')}، الخطوة الأولى هي:`,opts:["جمعهما مباشرة","توحيد المقامات","قلب الكسر الثاني","ضرب البسطين"],ans:1,lesson:"الكسور"},
+    {q:`ناتج ٣س + ٧س =`,opts:["١٠س","٢١س","١٠س<sup>٢</sup>","٢١"],ans:0,lesson:"المتغيرات"},
+    {q:`ناتج س<sup>٤</sup> × س<sup>٢</sup> =`,opts:["س<sup>٦</sup>","س<sup>٨</sup>","س<sup>٢</sup>","٢س<sup>٦</sup>"],ans:0,lesson:"المتغيرات"},
+    {q:`ناتج ٤ + ٣ × ٢ =`,opts:["١٤","١٠","١١","٧"],ans:1,lesson:"أولويات العمليات"},
+    {q:`إذا كانت س=٢، فما قيمة ٣س<sup>٢</sup> + ١؟`,opts:["١٣","١٩","٣٧","٧"],ans:0,lesson:"التعويض"},
+    {q:`تحليل س<sup>٢</sup> - ١٦ هو:`,opts:["(س-٤)<sup>٢</sup>","(س-٤)(س+٤)","(س-١٦)(س+١)","س(س-١٦)"],ans:1,lesson:"التحليل"},
+    {q:`مفكوك (س + ٣)<sup>٢</sup> =`,opts:["س<sup>٢</sup>+٩","س<sup>٢</sup>+٦س+٩","س<sup>٢</sup>+٣س+٩","س<sup>٢</sup>+٦س+٣"],ans:1,lesson:"المهارات المتقدمة"}
+];
+
+const detailedQuestions=[
+    {q:`ناتج (+٨) + (+٣) =`,opts:["١١","-١١","٥","-٥"],ans:0,lesson:"العمليات الحسابية والإشارات"},
+    {q:`ناتج (-٩) + (-٢) =`,opts:["٧","-٧","١١","-١١"],ans:3,lesson:"العمليات الحسابية والإشارات"},
+    {q:`ناتج (+٦) + (-١٠) =`,opts:["٤","١٦","-٤","-١٦"],ans:2,lesson:"العمليات الحسابية والإشارات"},
+    {q:`ناتج (-٤) × (+٥) =`,opts:["٢٠","-٢٠","٩","-٩"],ans:1,lesson:"العمليات الحسابية والإشارات"},
+    {q:`عند التقاء إشارتين سالبتين -(-٧) تصبح:`,opts:["-٧","٠","+٧","لا تتغير"],ans:2,lesson:"العمليات الحسابية والإشارات"},
+    {q:`ناتج (+٣)<sup>٢</sup> =`,opts:["٦","٩","-٩","±٩"],ans:1,lesson:"القوى والجذور"},
+    {q:`ناتج (-٢)<sup>٣</sup> =`,opts:["٨","٦","-٦","-٨"],ans:3,lesson:"القوى والجذور"},
+    {q:`ناتج (+٤)<sup>٢</sup> =`,opts:["٨","١٦","-١٦","±٨"],ans:1,lesson:"القوى والجذور"},
+    {q:`الجذر التكعيبي لـ (-٢٧) =`,opts:["٣","-٣","غير معرف","٩"],ans:1,lesson:"القوى والجذور"},
+    {q:`لطرح كسرين، يجب أولاً:`,opts:["طرح البسطين","توحيد المقامات","ضرب المقامين","قلب الكسر"],ans:1,lesson:"الكسور"},
+    {q:`ناتج ${frac('٢','٣')} × ${frac('٣','٤')} =`,opts:[frac('٥','٧'),frac('٥','١٢'),frac('١','٢'),frac('٦','٧')],ans:2,lesson:"الكسور"},
+    {q:`لقسمة كسر على آخر، نقوم بـ:`,opts:["القسمة مباشرة","توحيد المقامات","ضرب الأول في مقلوب الثاني","طرح البسطين"],ans:2,lesson:"الكسور"},
+    {q:`هل يمكن جمع ٢س<sup>٢</sup> + ٥س؟`,opts:["نعم، ٧س<sup>٢</sup>","نعم، ٧س<sup>٣</sup>","لا يمكن","نعم، ١٠س<sup>٢</sup>"],ans:2,lesson:"المتغيرات"},
+    {q:`ناتج س<sup>٥</sup> ÷ س<sup>٢</sup> =`,opts:["س<sup>٧</sup>","س<sup>٣</sup>","س<sup>١٠</sup>","س<sup>٢٫٥</sup>"],ans:1,lesson:"المتغيرات"},
+    {q:`ناتج ٣س × ٤س =`,opts:["٧س","١٢س","١٢س<sup>٢</sup>","٧س<sup>٢</sup>"],ans:2,lesson:"المتغيرات"},
+    {q:`ناتج (٣+٢)<sup>٢</sup> × ٢ =`,opts:["٢٥","٥٠","١٣","٢٠"],ans:1,lesson:"أولويات العمليات والتعويض"},
+    {q:`ناتج ١٠ - ٢ × ٣ =`,opts:["٢٤","٤","٠","١٦"],ans:1,lesson:"أولويات العمليات والتعويض"},
+    {q:`إذا كانت س=-١، فما قيمة ٢س<sup>٢</sup> - س + ٣؟`,opts:["٤","٦","٢","٠"],ans:1,lesson:"أولويات العمليات والتعويض"},
+    {q:`تحليل س<sup>٢</sup> - ٢٥ هو:`,opts:["(س-٥)<sup>٢</sup>","(س-٥)(س+٥)","(س-٢٥)(س+١)","س(س-٢٥)"],ans:1,lesson:"التحليل وحل المعادلات"},
+    {q:`لحل المعادلة ٣س - ٢ = ٧، قيمة س =`,opts:["٣",frac('٥','٣'),frac('٣','٥'),"٩"],ans:0,lesson:"التحليل وحل المعادلات"},
+    {q:`تحليل س<sup>٢</sup> + ٧س + ١٢ هو:`,opts:["(س+٣)(س+٤)","(س+٢)(س+٦)","(س+١)(س+١٢)","(س-٣)(س-٤)"],ans:0,lesson:"التحليل وحل المعادلات"},
+    {q:`إذا كان س<sup>٢</sup> = ٤٩، فإن س =`,opts:["٧ فقط","-٧ فقط","±٧","٢٤٫٥"],ans:2,lesson:"التحليل وحل المعادلات"},
+    {q:`مفكوك (س - ٤)<sup>٢</sup> =`,opts:["س<sup>٢</sup>-١٦","س<sup>٢</sup>-٨س+١٦","س<sup>٢</sup>+٨س-١٦","س<sup>٢</sup>-٨س-١٦"],ans:1,lesson:"المهارات المتقدمة في الجبر"},
+    {q:`في الضرب التبادلي: إذا كان ${frac('أ','ب')} = ${frac('جـ','د')}، فإن:`,opts:["أ+ب=جـ+د","أ×د=ب×جـ","أ×ب=جـ×د","أ-ب=جـ-د"],ans:1,lesson:"المهارات المتقدمة في الجبر"},
+    {q:`ناتج (س+٢)(س-٣) =`,opts:["س<sup>٢</sup>-س-٦","س<sup>٢</sup>+س-٦","س<sup>٢</sup>-٥س-٦","س<sup>٢</sup>+٥س-٦"],ans:0,lesson:"المهارات المتقدمة في الجبر"}
+];
+
+let quickCurrent=0,quickAnswers=new Array(12).fill(-1),quickSelected=-1;
+let detCurrent=0,detAnswers=new Array(25).fill(-1),detSelected=-1;
+
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function showStart(){showScreen('start-screen');}
+function startQuickTest(){quickCurrent=0;quickAnswers=new Array(12).fill(-1);quickSelected=-1;showScreen('quick-test-screen');renderQuickQuestion();}
+function renderQuickQuestion(){
+    if(quickCurrent>=12){showQuickResult();return;}
+    quickSelected=quickAnswers[quickCurrent];const qData=quickQuestions[quickCurrent];
+    document.getElementById('quick-prog').style.width=((quickCurrent/12)*100)+'%';
+    document.getElementById('quick-counter').textContent='السؤال '+toArabicNum(quickCurrent+1)+' من ١٢';
+    document.getElementById('quick-lesson').textContent='📌 '+qData.lesson;
+    document.getElementById('quick-qtext').innerHTML=qData.q;
+    const optsContainer=document.getElementById('quick-opts');optsContainer.innerHTML='';
+    qData.opts.forEach((opt,i)=>{const div=document.createElement('div');div.className='opt-btn';if(i===quickSelected)div.classList.add('selected');div.innerHTML=opt;div.onclick=()=>quickSelect(i);optsContainer.appendChild(div);});
+    document.getElementById('quick-next').style.display=quickSelected>=0?'inline-block':'none';
+}
+function quickSelect(i){quickSelected=i;quickAnswers[quickCurrent]=i;document.querySelectorAll('#quick-opts .opt-btn').forEach((el,idx)=>el.classList.toggle('selected',idx===i));document.getElementById('quick-next').style.display='inline-block';}
+function quickNext(){quickCurrent++;quickSelected=-1;if(quickCurrent<12)renderQuickQuestion();else showQuickResult();}
+function showQuickResult(){
+    showScreen('quick-result-screen');let score=0;quickAnswers.forEach((a,i)=>{if(a===quickQuestions[i].ans)score++;});
+    document.getElementById('qr-score').textContent=toArabicNum(score);
+    let emoji,level,advice;
+    if(score>=10){emoji='🔥';level='ممتاز! أنت جاهز للمنهج';advice='أساسياتك قوية جداً. يمكنك البدء بمنهج التوجيهي مباشرة. لكن للحصول على تشخيص أدق يغطي كل مهارة على حدة، جرب الاختبار التشخيصي أدناه.';}
+    else if(score>=6){emoji='🙂';level='جيد، لكن هناك ثغرات';advice='لديك أساس جيد ولكن توجد بعض الفجوات. ننصحك بشدة بعمل الاختبار التشخيصي الدقيق أدناه لتعرف بالضبط أي الدروس تحتاج مراجعة.';}
+    else if(score>=3){emoji='😟';level='تحتاج تأسيساً جاداً';advice='هناك فجوات في الأساسيات. لا تقلق! الاختبار التشخيصي الدقيق أدناه سيحدد لك بالضبط أين تبدأ، خطوة بخطوة.';}
+    else{emoji='💪';level='لا بأس، البداية من هنا';advice='أنت بحاجة لبناء الأساسيات من الصفر. الاختبار التشخيصي الدقيق أدناه سيرسم لك خريطة الطريق كاملة.';}
+    document.getElementById('qr-emoji').textContent=emoji;document.getElementById('qr-level').textContent=level;document.getElementById('qr-advice').textContent=advice;
+}
+function retakeQuick(){startQuickTest();}
+function startDetailedTest(){detCurrent=0;detAnswers=new Array(25).fill(-1);detSelected=-1;showScreen('detailed-test-screen');renderDetQuestion();}
+function renderDetQuestion(){
+    if(detCurrent>=25){showDetailedResult();return;}
+    detSelected=detAnswers[detCurrent];const qData=detailedQuestions[detCurrent];
+    document.getElementById('det-prog').style.width=((detCurrent/25)*100)+'%';
+    document.getElementById('det-counter').textContent='السؤال '+toArabicNum(detCurrent+1)+' من ٢٥';
+    document.getElementById('det-lesson').textContent='📌 '+qData.lesson;
+    document.getElementById('det-qtext').innerHTML=qData.q;
+    const optsContainer=document.getElementById('det-opts');optsContainer.innerHTML='';
+    qData.opts.forEach((opt,i)=>{const div=document.createElement('div');div.className='opt-btn';if(i===detSelected)div.classList.add('selected');div.innerHTML=opt;div.onclick=()=>detSelect(i);optsContainer.appendChild(div);});
+    document.getElementById('det-next').style.display=detSelected>=0?'inline-block':'none';
+}
+function detSelect(i){detSelected=i;detAnswers[detCurrent]=i;document.querySelectorAll('#det-opts .opt-btn').forEach((el,idx)=>el.classList.toggle('selected',idx===i));document.getElementById('det-next').style.display='inline-block';}
+function detNext(){detCurrent++;detSelected=-1;if(detCurrent<25)renderDetQuestion();else showDetailedResult();}
+function showDetailedResult(){
+    showScreen('detailed-result-screen');let totalScore=0;detAnswers.forEach((a,i)=>{if(a===detailedQuestions[i].ans)totalScore++;});
+    document.getElementById('dr-score').textContent=toArabicNum(totalScore);
+    let emoji,level;
+    if(totalScore>=22){emoji='🔥';level='ممتاز! أنت متقن لكل الأساسيات';}
+    else if(totalScore>=16){emoji='🙂';level='جيد جداً، مع بعض النقاط للمراجعة';}
+    else if(totalScore>=10){emoji='😐';level='متوسط، تحتاج تقوية في عدة مواضيع';}
+    else{emoji='💪';level='أنت في بداية الطريق وتحتاج تأسيساً شاملاً';}
+    document.getElementById('dr-emoji').textContent=emoji;document.getElementById('dr-level').textContent=level;
+    const lessons=['العمليات الحسابية والإشارات','القوى والجذور','الكسور','المتغيرات','أولويات العمليات والتعويض','التحليل وحل المعادلات','المهارات المتقدمة في الجبر'];
+    let breakdownHTML='',weakLessons=[];
+    lessons.forEach(lessonName=>{
+        const lessonQs=detailedQuestions.map((q,i)=>({q,i})).filter(item=>item.q.lesson===lessonName);
+        const total=lessonQs.length;let correct=0;
+        lessonQs.forEach(item=>{if(detAnswers[item.i]===item.q.ans)correct++;});
+        const pct=Math.round((correct/total)*100);
+        let barClass='bar-green',badgeClass='badge-green',badgeText='ممتاز';
+        if(pct<50){barClass='bar-red';badgeClass='badge-red';badgeText='يحتاج مراجعة';weakLessons.push(lessonName);}
+        else if(pct<75){barClass='bar-orange';badgeClass='badge-yellow';badgeText='جيد';weakLessons.push(lessonName);}
+        else if(pct<90){barClass='bar-yellow';badgeClass='badge-yellow';badgeText='جيد جداً';}
+        breakdownHTML+=`<div class="lesson-result"><div class="name">${lessonName}</div><div class="bar-container"><div class="bar-fill ${barClass}" style="width:${pct}%;"></div></div><span class="badge ${badgeClass}">${badgeText} ${toArabicNum(pct)}%</span></div>`;
+    });
+    document.getElementById('dr-breakdown').innerHTML=breakdownHTML;
+    let advice='';
+    if(weakLessons.length===0){advice='🎉 أنت متقن لكل الأساسيات! يمكنك البدء بمنهج التوجيهي مباشرة والتركيز على التمارين الوزارية. مجموعتنا على تلجرام تقدم ألعاباً متقدمة للمراجعة السريعة قبل الامتحانات.';}
+    else{advice='⚡ ركز على: <span class="highlight">'+weakLessons.join('، ')+'</span>.<br><br>هذه الدروس هي التي أنقصت درجتك. في مجموعة "إلعب وتعلم" على تلجرام، سنرسل لك لعبة تفاعلية لكل درس من هذه الدروس لتتقنها بطريقة ممتعة وسهلة. انضم الآن وابدأ رحلة التطوير.';}
+    document.getElementById('dr-advice').innerHTML=advice;
+}
+function retakeDetailed(){startDetailedTest();}
+function goToTelegram(){window.open('https://t.me/Playandlearnmath','_blank');}
+</script>
+</body>
+</html>
